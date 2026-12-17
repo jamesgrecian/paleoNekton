@@ -1,35 +1,43 @@
-######################################################
-### Ensemble predictions for PMIP4/CMIP6 scenarios ###
-######################################################
+################################################
+### Ensemble predictions for PMIP4 scenarios ###
+################################################
 
-# this function generates output predictions for LGM
+# 2024-11-27 LGM
+# 2026-01-27 mid Holocene
+# 2026-12-17 combine predictLGM and predictmidHolo into one function
 
-# Calculate LGM suface for each fold and each model
+# this function generates output predictions for the LGM or mid Holocene
+
+# warning - there have been changes to `xgboost` ensure running older version ie 1.7.7.1
+
+# Calculate past surface for each fold and each model
 # Don't present individual folds, average over all
 # Also average over ensemble of GLM, GAM, RF and BRT models
 # Then each e-sdm is only one field
 # Generate that field for each GCM
-# Save a raster stack with the LGM prediction for each of 5 GCMs, and an ensemble
+# Save a raster stack with one layer for each GCM
 
 # function operates the same as the general prediction function from nektonAES
 # but no plotting
 # input is:
 # the model_df to scrape which covariates are needed for each species
 # folds subset for focal species
-# file path and name to output the LGM raster prediction stack
+# period, either "lgm" or "midHolo"
+# the names of the GCMs to predict to
+# file path and name to output the raster prediction stack
 
-predictLGM <- function(model_df, folds, out_path){
+predictPast <- function(model_df, folds, period, model_list, out_path){
   
   # identify which covariates required using fitted model
   model_covs <- names(model_df$workflows[[1]]$pre$mold$predictors)
   
-  # paths to LGM covariate stacks from Rahul
-  lgm_fn <- list.files("data/", full.names = T)
+  # paths to covariate stacks from 01_processClimate.R
+  # built from the GCM names so the layers can't end up in the wrong order
+  covs_fn <- paste0("data/covariate_stack_", period, "_", model_list, ".rds")
+  stopifnot(all(file.exists(covs_fn)))
   
-  model_list <- c("AWI-ESM-1-1-LR", "CESM2-FV2", "CESM2-WACCM-FV2", "MIROC-ES2L", "MPI-ESM1-2-LR")
-  
-  # Loop through each LGM covariate stack
-  # Save only the ensemble mean (across models and folds) for each LGM
+  # Loop through each covariate stack
+  # Save only the ensemble mean (across models and folds) for each GCM
   
   output_raster <- stack()
   
@@ -37,8 +45,8 @@ predictLGM <- function(model_df, folds, out_path){
     
     cat(paste0("\nprocessing ", model_list[i], "..."))
     
-    # load lgm covariates
-    covs <- readRDS(lgm_fn[i])
+    # load past covariates
+    covs <- readRDS(covs_fn[i])
     covs <- subset(covs, model_covs) # subset to only covariates in model formula
     
     ####################################

@@ -66,7 +66,7 @@ sudo gdebi rstudio-server-2024.04.2-764-amd64.deb
 sudo adduser rstudio
 ```
 
-Open firewall port 8787: VPC Network → Firewall → Create Rule, ingress, TCP 8787, source `0.0.0.0/0`.
+Open firewall port 8787: VPC Network → Firewall → Create Rule, ingress, TCP 8787, source [your-ip]/32 (your own IP address, search "what is my IP").
 
 Inside RStudio Server (access via `http://[external-ip]:8787` as `rstudio`), set the
 Posit binary mirror to avoid compiling packages from source:
@@ -87,13 +87,14 @@ bucket + `gsutil cp` for larger files).
 2. Note the **new external IP** (it changes every restart)
 3. Open `http://[external-ip]:8787` and log in as `rstudio`
 4. Run the script
-5. Close the browser tab, then VM Instances → **Stop**
+5. Download hc_fastcluster_25km.rds into data/
+6. Close the browser tab, then VM Instances → **Stop**
 
 ## Cloud-generated artefacts
 
 | File | Script | Date | Notes |
 |------|--------|------|-------|
-| `data/hc_fastcluster_25km.rds` | `scripts/cloud_compute_hclust_25km.R` | 2026-05-22 | Ward.D2 hclust on 116,341 cells. ~5 min total runtime. |
+| `data/hc_fastcluster_25km.rds` | `scripts/05_clusterBioregions.R` | 2026-05-22 | Ward.D2 hclust on 116,341 cells. ~5 min total runtime. |
 
 To regenerate any artefact: spin up the instance, upload `x_df_25km.rds` if not already there, and run the corresponding script.
 

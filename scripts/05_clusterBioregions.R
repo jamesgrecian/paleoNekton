@@ -4,6 +4,10 @@
 #
 # 2026-05-22
 #
+# Runs on Google Cloud not locally, see docs/cloud_computing.md
+# Upload data/x_df_25km.rds (from 04_presenceAbsence.R) to the instance first
+# then download hc_fastcluster_25km.rds into data/
+#
 # Compute the definitive 25 km hierarchical clustering structure for the
 # contemporary Southern Ocean micronekton dataset (n = 116k cells) using Bray-
 # Curtis dissimilarity. This produces the hc object that downstream k-selection
